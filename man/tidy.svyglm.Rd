@@ -4,7 +4,14 @@
 \alias{tidy.svyglm}
 \title{Tidy a(n) svyglm object}
 \usage{
-\method{tidy}{svyglm}(x, conf.int = FALSE, conf.level = 0.95, exponentiate = FALSE, ...)
+\method{tidy}{svyglm}(
+  x,
+  conf.int = FALSE,
+  conf.level = 0.95,
+  exponentiate = FALSE,
+  ...,
+  ddf = NULL
+)
 }
 \arguments{
 \item{x}{A \code{svyglm} object returned from \code{\link[survey:svyglm]{survey::svyglm()}}.}
@@ -21,18 +28,11 @@ the coefficient estimates. This is typical for logistic and multinomial
 regressions, but a bad idea if there is no log or logit link. Defaults
 to \code{FALSE}.}
 
-\item{...}{Additional arguments. Not used. Needed to match generic
-signature only. \strong{Cautionary note:} Misspelled arguments will be
-absorbed in \code{...}, where they will be ignored. If the misspelled
-argument has a default value, the default value will be used.
-For example, if you pass \code{conf.lvel = 0.9}, all computation will
-proceed using \code{conf.level = 0.95}. Two exceptions here are:
-\itemize{
-\item \code{tidy()} methods will warn when supplied an \code{exponentiate} argument if
-it will be ignored.
-\item \code{augment()} methods will warn when supplied a \code{newdata} argument if it
-will be ignored.
-}}
+\item{...}{Additional arguments passed to \code{\link[stats:confint]{stats::confint()}} when
+\code{conf.int = TRUE}.}
+
+\item{ddf}{Denominator degrees of freedom for p-values and confidence
+intervals. By default, use the degrees of freedom from the model.}
 }
 \description{
 Tidy summarizes information about the components of a model.
