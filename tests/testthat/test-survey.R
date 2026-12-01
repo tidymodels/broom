@@ -53,3 +53,28 @@ test_that("glance.svyglm: make sure `nobs` is there", {
 test_that("conf.int merging regression test (#804)", {
   expect_no_error(tidy(fit_svyglm, conf.int = TRUE))
 })
+
+test_that("tidy.svyglm uses ddf for p-values and intervals", {
+  fit <- svyglm(sch.wide ~ mobility, design = dstrat, family = quasibinomial())
+  for (df in c(5, Inf)) {
+    p <- unname(coef(summary(fit, df.resid = df))[, 4])
+    ci <- unname(confint(fit, ddf = df))
+    td <- tidy(fit, conf.int = TRUE, ddf = df)
+
+    expect_equal(td$p.value, p)
+    expect_equal(td$conf.low, ci[, 1])
+    expect_equal(td$conf.high, ci[, 2])
+    expect_equal(tidy(fit, ddf = df)$p.value, p)
+  }
+})
+
+test_that("tidy.svyglm keeps coefficient-specific degrees of freedom", {
+  skip_if_not_installed("survey", minimum_version = "4.5")
+  design <- svydesign(ids = ~dnum, weights = ~pw, data = apiclus1, fpc = ~fpc)
+  fit <- svyglm(api00 ~ ell, design, std.errors = "Bell-McCaffrey", degf = TRUE)
+  ci <- confint(fit)
+  td <- tidy(fit, conf.int = TRUE)
+
+  expect_equal(as.numeric(td$conf.low), unname(ci[, 1]))
+  expect_equal(as.numeric(td$conf.high), unname(ci[, 2]))
+})

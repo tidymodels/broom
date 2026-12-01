@@ -83,7 +83,10 @@ glance.svyolr <- function(x, ...) {
 #' @param x A `svyglm` object returned from [survey::svyglm()].
 #' @template param_confint
 #' @template param_exponentiate
-#' @template param_unused_dots
+#' @param ... Additional arguments passed to [stats::confint()] when
+#'   `conf.int = TRUE`.
+#' @param ddf Denominator degrees of freedom for p-values and confidence
+#'   intervals. By default, use the degrees of freedom from the model.
 #'
 #' @export
 #' @family survey tidiers
@@ -93,9 +96,10 @@ tidy.svyglm <- function(
   conf.int = FALSE,
   conf.level = 0.95,
   exponentiate = FALSE,
-  ...
+  ...,
+  ddf = NULL
 ) {
-  ret <- as_tibble(summary(x)$coefficients, rownames = "term")
+  ret <- as_tibble(summary(x, df.resid = ddf)$coefficients, rownames = "term")
   colnames(ret) <- c("term", "estimate", "std.error", "statistic", "p.value")
 
   # summary(x)$coefficients misses rank deficient rows (i.e. coefs that
@@ -105,7 +109,12 @@ tidy.svyglm <- function(
   ret <- left_join(coefs, ret, by = c("term", "estimate"))
 
   if (conf.int) {
-    ci <- broom_confint_terms(x, level = conf.level, ...)
+    # Omitting ddf preserves survey's coefficient-specific degrees of freedom.
+    ci <- if (is.null(ddf)) {
+      broom_confint_terms(x, level = conf.level, ...)
+    } else {
+      broom_confint_terms(x, level = conf.level, ..., ddf = ddf)
+    }
     ret <- dplyr::left_join(ret, ci, by = "term")
   }
 
