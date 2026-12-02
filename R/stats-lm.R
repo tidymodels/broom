@@ -173,6 +173,15 @@ augment.lm <- function(
   check_ellipses("level", "augment", "lm", ...)
 
   interval <- match.arg(interval)
+  if (missing(data) && is.null(newdata) && inherits(x$na.action, "exclude")) {
+    cli::cli_warn(c(
+      "Rows excluded by {.fn na.exclude} have been dropped.",
+      "i" = "Supply the original data to {.arg data} to keep those rows."
+    ))
+    # Keep predictions and influence measures aligned with the model frame.
+    class(x$na.action) <- "omit"
+  }
+
   df <- augment_newdata(x, data, newdata, se_fit, interval, level = conf.level)
 
   if (is.null(newdata)) {

@@ -150,6 +150,20 @@ test_that("augment.lm", {
   )
 })
 
+test_that("augment.lm warns and drops excluded rows without data", {
+  dat <- mtcars
+  dat$wt[c(2, 7)] <- NA
+  fit <- lm(mpg ~ wt, dat, na.action = na.exclude)
+  omitted <- lm(mpg ~ wt, dat, na.action = na.omit)
+
+  expect_warning(aug <- augment(fit), "original data")
+  expect_equal(aug, augment(omitted), ignore_attr = "na.action")
+
+  full <- augment(fit, data = dat)
+  expect_equal(full$.fitted, unname(predict(fit)))
+  expect_equal(augment(fit, newdata = dat)$.fitted, unname(predict(fit, dat)))
+})
+
 test_that("glance.lm returns non-NA entries with 0-intercept model (#1209)", {
   fit <- lm(mpg ~ 0 + cyl, mtcars)
   fit_glance <- glance(fit)
