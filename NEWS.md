@@ -1,5 +1,8 @@
 # broom (development version)
 
+* `augment.glm()` aligns predictions and diagnostics with the supplied data
+  when the model uses `na.exclude` (@M-Colley, #1270).
+
 # broom 1.0.13
 
 * Resolved an R CMD check WARNING on r-devel about namespace references in `R/sysdata.rda` by moving the `joineRML` test fixture to `tests/testthat/fixtures/`.

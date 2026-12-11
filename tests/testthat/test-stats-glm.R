@@ -88,3 +88,27 @@ test_that("glm tidiers warn informatively with stanreg input", {
 
   expect_snapshot(error = TRUE, .res <- tidy(gfit))
 })
+
+test_that("augment.glm keeps excluded rows when supplied the original data", {
+  dat <- mtcars
+  dat$wt[c(2, 7)] <- NA
+  dat$am[13] <- NA
+  fit <- glm(am ~ log(wt) + cyl, dat, family = binomial(), na.action = na.exclude)
+  rows <- c(2, 7, 13)
+  diagnostics <- c(".resid", ".hat", ".sigma", ".cooksd", ".std.resid")
+
+  for (type in c("link", "response", "terms")) {
+    expected <- predict(fit, type = type, se.fit = TRUE)
+    aug <- augment(fit, data = dat, type.predict = type, se_fit = TRUE)
+    expect_equal(nrow(aug), nrow(dat))
+    expect_equal(aug$.fitted, unname(expected$fit))
+    expect_equal(aug$.se.fit, unname(expected$se.fit))
+    expect_true(all(is.na(aug[rows, diagnostics])))
+    aug$.se.fit <- NULL
+    expect_equal(augment(fit, data = dat, type.predict = type), aug)
+  }
+
+  used <- glm(am ~ log(wt) + cyl, dat, family = binomial(), na.action = na.omit)
+  expect_equal(augment(fit), augment(used))
+  expect_equal(augment(fit, newdata = dat)$.fitted, unname(predict(fit, dat)))
+})
