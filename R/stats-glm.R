@@ -94,6 +94,19 @@ augment.glm <- function(
   df <- if (is.null(newdata)) data else newdata
   df <- as_augment_tibble(df)
 
+  excluded <- NULL
+  if (is.null(newdata) && inherits(x$na.action, "exclude")) {
+    # Compute all diagnostics on the same rows, then restore padding only
+    # when the caller supplies the data that includes the excluded rows.
+    n_fitted <- NROW(x$fitted.values)
+    if (nrow(df) > n_fitted) {
+      excluded <- x$na.action
+      original_data <- df
+      df <- tibble::tibble(.rows = n_fitted)
+    }
+    x$na.action <- NULL
+  }
+
   # don't use augment_newdata here; don't want raw/response residuals in .resid
   if (se_fit) {
     pred_obj <- predict(x, newdata, type = type.predict, se.fit = TRUE)
@@ -121,7 +134,14 @@ augment.glm <- function(
     )
   }
 
-  df
+  if (is.null(excluded)) {
+    return(df)
+  }
+
+  original_data[names(df)] <- lapply(df, function(column) {
+    stats::napredict(excluded, column)
+  })
+  original_data
 }
 
 
