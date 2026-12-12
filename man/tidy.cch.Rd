@@ -5,12 +5,12 @@
 \alias{cch_tidiers}
 \title{Tidy a(n) cch object}
 \usage{
-\method{tidy}{cch}(x, conf.level = 0.95, ...)
+\method{tidy}{cch}(x, conf.level = 0.95, ..., conf.int = TRUE, exponentiate = FALSE)
 }
 \arguments{
 \item{x}{An \code{cch} object returned from \code{\link[survival:cch]{survival::cch()}}.}
 
-\item{conf.level}{confidence level for CI}
+\item{conf.level}{Confidence level for the interval.}
 
 \item{...}{Additional arguments. Not used. Needed to match generic
 signature only. \strong{Cautionary note:} Misspelled arguments will be
@@ -24,6 +24,11 @@ it will be ignored.
 \item \code{augment()} methods will warn when supplied a \code{newdata} argument if it
 will be ignored.
 }}
+
+\item{conf.int}{Logical. Include confidence intervals when \code{TRUE} (default).}
+
+\item{exponentiate}{Logical. If \code{TRUE}, express estimates and confidence
+limits on the hazard ratio scale. Defaults to \code{FALSE}.}
 }
 \description{
 Tidy summarizes information about the components of a model.

@@ -33,6 +33,21 @@ test_that("tidy.cch", {
   check_tidy_output(td)
 })
 
+test_that("tidy.cch can omit confidence intervals and exponentiate estimates", {
+  td <- tidy(fit)
+  expect_equal(
+    tidy(fit, conf.int = FALSE),
+    td[setdiff(names(td), c("conf.low", "conf.high"))]
+  )
+
+  ratios <- tidy(fit, conf.level = 0.8, exponentiate = TRUE)
+  interval <- stats::confint(fit, level = 0.8)
+  expect_equal(ratios$estimate, unname(exp(stats::coef(fit))))
+  expect_equal(ratios$conf.low, unname(exp(interval[, 1L])))
+  expect_equal(ratios$conf.high, unname(exp(interval[, 2L])))
+  expect_identical(ratios$std.error, td$std.error)
+})
+
 test_that("glance.cch", {
   gl <- glance(fit)
   check_glance_outputs(gl)

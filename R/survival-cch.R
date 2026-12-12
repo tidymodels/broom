@@ -2,8 +2,11 @@
 #' @template title_desc_tidy
 #'
 #' @param x An `cch` object returned from [survival::cch()].
-#' @param conf.level confidence level for CI
+#' @param conf.level Confidence level for the interval.
 #' @template param_unused_dots
+#' @param conf.int Logical. Include confidence intervals when `TRUE` (default).
+#' @param exponentiate Logical. If `TRUE`, express estimates and confidence
+#'   limits on the hazard ratio scale. Defaults to `FALSE`.
 #'
 #' @evalRd return_tidy(regression = TRUE)
 #'
@@ -47,9 +50,13 @@
 #' @seealso [tidy()], [survival::cch()]
 #' @family cch tidiers
 #' @family survival tidiers
-tidy.cch <- function(x, conf.level = .95, ...) {
-  check_ellipses("exponentiate", "tidy", "cch", ...)
-
+tidy.cch <- function(
+  x,
+  conf.level = .95,
+  ...,
+  conf.int = TRUE,
+  exponentiate = FALSE
+) {
   s <- summary(x)
   co <- stats::coefficients(s)
 
@@ -58,10 +65,15 @@ tidy.cch <- function(x, conf.level = .95, ...) {
     new_names = c("estimate", "std.error", "statistic", "p.value")
   )
 
-  # add confidence interval
-  ci <- unrowname(stats::confint(x, level = conf.level))
-  colnames(ci) <- c("conf.low", "conf.high")
-  as_tibble(cbind(ret, ci))
+  if (conf.int) {
+    ci <- unrowname(stats::confint(x, level = conf.level))
+    colnames(ci) <- c("conf.low", "conf.high")
+    ret <- as_tibble(cbind(ret, ci))
+  }
+  if (exponentiate) {
+    ret <- exponentiate(ret)
+  }
+  ret
 }
 
 
