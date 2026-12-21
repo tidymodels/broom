@@ -16,6 +16,9 @@
 #'   \item{op}{The operator in the model syntax (e.g. `~~` for covariances, or
 #'     `~` for regression parameters)}
 #'   \item{group}{The group (if specified) in the lavaan model}
+#'   \item{block}{The parameter block index for multigroup or multilevel models.}
+#'   \item{level}{The level index for multilevel models (`1` for within-cluster
+#'     and `2` for between-cluster).}
 #'   \item{estimate}{The parameter estimate (may be standardized)}
 #'   \item{std.error}{}
 #'   \item{statistic}{The z value returned by [lavaan::parameterEstimates()]}
